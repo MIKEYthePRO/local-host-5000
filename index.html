@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экспресс‑курс веб‑разработки</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #7c3aed;
+    --accent2: #06d6a0;
+    --accent3: #f72585;
+    --text: #e2e2f0;
+    --muted: #8888aa;
+    --code-bg: #0d0d18;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  header {
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 span { color: var(--accent2); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 0.75rem;
+    font-weight: 400;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* Nav tabs */
+  .nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem 0;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.5rem 1.1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--text); }
+  .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Sections */
+  .sections { padding: 2rem; max-width: 900px; margin: 0 auto; }
+
+  .section {
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+  .section.active { display: block; }
+
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    background: rgba(124,58,237,0.15);
+    border: 1px solid var(--accent);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+
+  /* Info cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--accent); }
+
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--accent2);
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 1.25rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: #c9d1d9;
+  }
+
+  .kw { color: #ff79c6; }
+  .fn { color: #50fa7b; }
+  .str { color: #f1fa8c; }
+  .cmt { color: #6272a4; }
+  .num-c { color: #bd93f9; }
+  .tag { color: #ff5555; }
+  .attr { color: #ffb86c; }
+  .val { color: #f1fa8c; }
+
+  /* Interactive demo */
+  .demo-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .demo-box h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent3);
+    margin-bottom: 1rem;
+  }
+
+  .demo-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    min-width: 150px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.55rem 0.9rem;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus { border-color: var(--accent2); }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.55rem 1.1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6d28d9; transform: translateY(-1px); }
+  .btn-danger { background: #2a1020; color: var(--accent3); border: 1px solid var(--accent3); }
+  .btn-danger:hover { background: var(--accent3); color: #fff; }
+  .btn-green { background: #052a20; color: var(--accent2); border: 1px solid var(--accent2); }
+  .btn-green:hover { background: var(--accent2); color: #000; }
+
+  /* List output */
+  #list-output {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  #list-output li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    animation: slideIn 0.3s ease both;
+  }
+
+  #list-output li .index {
+    color: var(--accent);
+    margin-right: 0.75rem;
+    font-size: 0.7rem;
+  }
+
+  #list-output li .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1rem;
+    transition: color 0.2s;
+    padding: 0 0.2rem;
+  }
+
+  #list-output li .del-btn:hover { color: var(--accent3); }
+
+  /* Array visualizer */
+  #array-viz {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    min-height: 50px;
+    align-items: center;
+  }
+
+  .array-cell {
+    background: rgba(124,58,237,0.2);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.5rem 0.8rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    text-align: center;
+    animation: pop 0.3s ease both;
+    position: relative;
+  }
+
+  .array-cell .cell-idx {
+    position: absolute;
+    top: -0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.55rem;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 0 0.2rem;
+  }
+
+  /* CSS demo */
+  #css-preview {
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    transition: all 0.4s ease;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .style-btn {
+    font-size: 0.72rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+    margin: 0.25rem;
+  }
+  .style-btn:hover, .style-btn.active-style { border-color: var(--accent2); color: var(--accent2); }
+
+  /* Server steps */
+  .step {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .step:last-child { border-bottom: none; }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 2rem; height: 2rem;
+    background: rgba(124,58,237,0.2);
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .step-content h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .step-content p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* Output console */
+  #console-out {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent2);
+    min-height: 60px;
+    margin-top: 0.75rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-15px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">// интерактивное руководство</div>
+  <h1>Экспресс‑курс<br><span>веб‑разработки</span></h1>
+  <p class="subtitle">Настройка сервера · HTML/JS приложение · Списки и массивы · Стили CSS</p>
+</header>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('server')">01 · Настройка сервера</button>
+  <button class="nav-btn" onclick="showSection('html')">02 · HTML приложение</button>
+  <button class="nav-btn" onclick="showSection('lists')">03 · Списки и массивы</button>
+  <button class="nav-btn" onclick="showSection('css')">04 · Стили CSS</button>
+</nav>
+
+<div class="sections">
+
+  <!-- Section 1: Server -->
+  <div class="section active" id="section-server">
+    <div class="section-title"><span class="num">01</span> Настройка веб‑сервера</div>
+
+    <div class="card">
+      <h3>Что такое веб‑сервер?</h3>
+      <p>Веб‑сервер — это программа, которая слушает запросы на порту и возвращает файлы HTML, CSS, JS. Для локальной разработки самый простой вариант — Node.js.</p>
+    </div>
+
+    <div class="card">
+      <h3>Вариант A — Node.js (модуль http)</h3>
+      <pre><span class="cmt">// server.js</span>
+<span class="kw">const</span> http = <span class="fn">require</span>(<span class="str">'http'</span>);
+<span class="kw">const</span> fs   = <span class="fn">require</span>(<span class="str">'fs'</span>);
+<span class="kw">const</span> path = <span class="fn">require</span>(<span class="str">'path'</span>);
+
+<span class="kw">const</span> PORT = <span class="num-c">3000</span>;
+
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>((req, res) => {
+  <span class="kw">let</span> filePath = <span class="str">'.'</span> + req.url;
+  <span class="kw">if</span> (filePath === <span class="str">'./'</span>) filePath = <span class="str">'./index.html'</span>;
+
+  fs.<span class="fn">readFile</span>(filePath, (err, data) => {
+    <span class="kw">if</span> (err) { res.<span class="fn">writeHead</span>(<span class="num-c">404</span>); res.<span class="fn">end</span>(<span class="str">'Not Found'</span>); <span class="kw">return</span>; }
+    res.<span class="fn">writeHead</span>(<span class="num-c">200</span>);
+    res.<span class="fn">end</span>(data);
+  });
+});
+
+server.<span class="fn">listen</span>(PORT, () => {
+  console.<span class="fn">log</span>(<span class="str">`Server running → http://localhost:<span class="num-c">${PORT}</span>`</span>);
+});</pre>
+    </div>
+
+    <div class="card">
+      <h3>Вариант B — Однострочник (без кода!)</h3>
+      <pre><span class="cmt"># Install once</span>
+npm install -g serve
+
+<span class="cmt"># Run from your project folder</span>
+serve .</pre>
+    </div>
+
+    <div class="card">
+      <h3>Вариант C — Live Server для VS Code</h3>
+      <p>Установите расширение <strong>Live Server</strong> в VS Code → щёлкните правой кнопкой по <code>index.html</code> → <em>«Open with Live Server»</em>. Автообновление при сохранении. Лучший вариант для новичков!</p>
+    </div>
+
+    <div class="card">
+      <h3>Жизненный цикл сервера</h3>
+      <div style="display:flex; gap:0; flex-wrap:wrap; margin-top:0.5rem;">
+        <div style="flex:1; min-width:100px; text-align:center; padding:0.8rem; background:rgba(124,58,237,0.1); border:1px solid var(--border); border-radius:6px 0 0 6px; font-size:0.8rem;">📁<br>Ваши файлы</div>
+        <div style="flex:1; min-width:100px; text-align:center; padding:0.8rem; background:rgba(6,214,160,0.1); border:1px solid var(--border); font-size:0.8rem;">⚙️<br>Сервер Node</div>
+        <div style="flex:1; min-width:100px; text-align:center; padding:0.8rem; background:rgba(247,37,133,0.1); border:1px solid var(--border); font-size:0.8rem;">🌐<br>Порт 3000</div>
+        <div style="flex:1; min-width:100px; text-align:center; padding:0.8rem; background:rgba(124,58,237,0.1); border:1px solid var(--border); border-radius:0 6px 6px 0; font-size:0.8rem;">🖥️<br>Браузер</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: HTML App -->
+  <div class="section" id="section-html">
+    <div class="section-title"><span class="num">02</span> Создание HTML/JS приложения</div>
+
+    <div class="card">
+      <h3>Базовая структура HTML</h3>
+      <pre><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Моё приложение<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>Привет, мир!<span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">id</span>=<span class="val">"myBtn"</span><span class="tag">&gt;</span>Нажми меня<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;p</span> <span class="attr">id</span>=<span class="val">"output"</span><span class="tag">&gt;&lt;/p&gt;</span>
+
+  <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"app.js"</span><span class="tag">&gt;&lt;/script&gt;</span>  <span class="cmt">&lt;!-- always at bottom --&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+    </div>
+
+    <div class="card">
+      <h3>Связывание JS с HTML (DOM)</h3>
+      <pre><span class="cmt">// app.js — selecting & manipulating elements</span>
+<span class="kw">const</span> btn    = document.<span class="fn">getElementById</span>(<span class="str">'myBtn'</span>);
+<span class="kw">const</span> output = document.<span class="fn">getElementById</span>(<span class="str">'output'</span>);
+
+<span class="kw">let</span> count = <span class="num-c">0</span>;
+
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => {
+  count++;
+  output.textContent = <span class="str">`Button clicked <span class="num-c">${count}</span> times!`</span>;
+  output.style.color = count % <span class="num-c">2</span> === <span class="num-c">0</span> ? <span class="str">'blue'</span> : <span class="str">'crimson'</span>;
+});</pre>
+    </div>
+
+    <div class="demo-box">
+      <h4>▶ Пример — Счётчик кликов</h4>
+      <div class="demo-controls">
+        <button class="btn btn-primary" onclick="demoClick()">Нажми меня</button>
+        <button class="btn btn-danger" onclick="demoReset()">Сброс</button>
+      </div>
+      <div id="console-out">// Вывод появится здесь...</div>
+    </div>
+
+    <div class="card">
+      <h3>Структура файлов</h3>
+      <pre><span class="cmt">my-app/</span>
+├── index.html     <span class="cmt">← структура</span>
+├── style.css      <span class="cmt">← внешний вид</span>
+└── app.js         <span class="cmt">← поведение</span></pre>
+    </div>
+  </div>
+
+  <!-- Section 3: Lists & Arrays -->
+  <div class="section" id="section-lists">
+    <div class="section-title"><span class="num">03</span> Списки, массивы и отображение данных</div>
+
+    <div class="card">
+      <h3>HTML-списки</h3>
+      <pre><span class="tag">&lt;ul&gt;</span>  <span class="cmt">&lt;!-- unordered (bullets) --&gt;</span>
+  <span class="tag">&lt;li&gt;</span>Apple<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>Banana<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ul&gt;</span>
+
+<span class="tag">&lt;ol&gt;</span>  <span class="cmt">&lt;!-- ordered (numbered) --&gt;</span>
+  <span class="tag">&lt;li&gt;</span>First<span class="tag">&lt;/li&gt;</span>
+  <span class="tag">&lt;li&gt;</span>Second<span class="tag">&lt;/li&gt;</span>
+<span class="tag">&lt;/ol&gt;</span></pre>
+    </div>
+
+    <div class="card">
+      <h3>Массивы JavaScript</h3>
+      <pre><span class="cmt">// Creating an array</span>
+<span class="kw">const</span> fruits = [<span class="str">'Apple'</span>, <span class="str">'Banana'</span>, <span class="str">'Cherry'</span>];
+
+<span class="cmt">// Access by index (starts at 0!)</span>
+console.<span class="fn">log</span>(fruits[<span class="num-c">0</span>]);  <span class="cmt">// → 'Apple'</span>
+
+<span class="cmt">// Add / remove</span>
+fruits.<span class="fn">push</span>(<span class="str">'Mango'</span>);     <span class="cmt">// add to end</span>
+fruits.<span class="fn">pop</span>();             <span class="cmt">// remove from end</span>
+
+<span class="cmt">// Loop and render to DOM</span>
+<span class="kw">const</span> ul = document.<span class="fn">getElementById</span>(<span class="str">'list'</span>);
+fruits.<span class="fn">forEach</span>((item, i) => {
+  <span class="kw">const</span> li = document.<span class="fn">createElement</span>(<span class="str">'li'</span>);
+  li.textContent = <span class="str">`[<span class="num-c">${i}</span>] <span class="num-c">${item}</span>`</span>;
+  ul.<span class="fn">appendChild</span>(li);
+});</pre>
+    </div>
+
+    <div class="demo-box">
+      <h4>▶ Пример — Создать список</h4>
+      <div class="demo-controls">
+        <input type="text" id="list-input" placeholder="Введите элемент..." onkeydown="if(event.key==='Enter')addItem()"/>
+        <button class="btn btn-primary" onclick="addItem()">Добавить</button>
+        <button class="btn btn-danger" onclick="popItem()">Удалить</button>
+        <button class="btn btn-green" onclick="clearList()">Очистить</button>
+      </div>
+      <ul id="list-output"></ul>
+      <div style="margin-top:1rem">
+        <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--muted);margin-bottom:0.5rem;">ВИЗУАЛИЗАТОР МАССИВА</div>
+        <div id="array-viz"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Полезные методы массивов</h3>
+      <pre>arr.<span class="fn">push</span>(x)         <span class="cmt">// add to end</span>
+arr.<span class="fn">pop</span>()           <span class="cmt">// remove last</span>
+arr.<span class="fn">shift</span>()         <span class="cmt">// remove first</span>
+arr.<span class="fn">unshift</span>(x)      <span class="cmt">// add to start</span>
+arr.<span class="fn">indexOf</span>(x)      <span class="cmt">// find index</span>
+arr.<span class="fn">map</span>(fn)          <span class="cmt">// transform each item</span>
+arr.<span class="fn">filter</span>(fn)       <span class="cmt">// keep matching items</span>
+arr.<span class="fn">forEach</span>(fn)      <span class="cmt">// loop through all</span>
+arr.<span class="fn">join</span>(<span class="str">', '</span>)      <span class="cmt">// → "a, b, c"</span>
+arr.length            <span class="cmt">// count items</span></pre>
+    </div>
+  </div>
+
+  <!-- Section 4: CSS -->
+  <div class="section" id="section-css">
+    <div class="section-title"><span class="num">04</span> Стили CSS</div>
+
+    <div class="card">
+      <h3>3 способа добавить CSS</h3>
+      <pre><span class="cmt">1. External (best practice):</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"style.css"</span><span class="tag">&gt;</span>
+
+<span class="cmt">2. Internal (in &lt;head&gt;):</span>
+<span class="tag">&lt;style&gt;</span>
+  h1 { color: red; }
+<span class="tag">&lt;/style&gt;</span>
+
+<span class="cmt">3. Inline (avoid for complex styles):</span>
+<span class="tag">&lt;p</span> <span class="attr">style</span>=<span class="val">"color: red; font-size: 18px;"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/p&gt;</span></pre>
+    </div>
+
+    <div class="card">
+      <h3>Основные свойства CSS</h3>
+      <pre><span class="cmt">/* Selector { property: value; } */</span>
+
+.card {
+  <span class="attr">background-color</span>: <span class="val">#1a1a26</span>;
+  <span class="attr">color</span>:            <span class="val">#ffffff</span>;
+  <span class="attr">font-size</span>:        <span class="val">16px</span>;
+  <span class="attr">font-family</span>:      <span class="val">'Syne', sans-serif</span>;
+  <span class="attr">padding</span>:          <span class="val">1.5rem</span>;     <span class="cmt">/* inner space */</span>
+  <span class="attr">margin</span>:           <span class="val">1rem 0</span>;    <span class="cmt">/* outer space */</span>
+  <span class="attr">border</span>:           <span class="val">1px solid #2a2a40</span>;
+  <span class="attr">border-radius</span>:    <span class="val">10px</span>;
+  <span class="attr">box-shadow</span>:       <span class="val">0 4px 20px rgba(0,0,0,0.4)</span>;
+  <span class="attr">transition</span>:       <span class="val">all 0.3s ease</span>; <span class="cmt">/* smooth changes */</span>
+}</pre>
+    </div>
+
+    <div class="demo-box">
+      <h4>▶ Пример — Переключатель темы CSS</h4>
+      <div style="margin-bottom:0.75rem; display:flex; flex-wrap:wrap;">
+        <button class="style-btn active-style" onclick="applyStyle('dark')">Тёмная</button>
+        <button class="style-btn" onclick="applyStyle('light')">Светлая</button>
+        <button class="style-btn" onclick="applyStyle('neon')">Неоновая</button>
+        <button class="style-btn" onclick="applyStyle('retro')">Ретро</button>
+        <button class="style-btn" onclick="applyStyle('glass')">Стеклянная</button>
+      </div>
+      <div id="css-preview" style="background:#1a1a26;color:#e2e2f0;border:1px solid #2a2a40;">
+        🎨 Эта коробка меняет стиль в реальном времени!<br>
+        <span style="font-size:0.8rem;font-weight:400;opacity:0.7;font-family:'Space Mono',monospace">CSS применяется через JavaScript</span>
+      </div>
+      <pre id="css-code-out" style="margin-top:0.75rem; font-size:0.72rem;"></pre>
+    </div>
+
+    <div class="card">
+      <h3>CSS-переменные (кастомные свойства)</h3>
+      <pre><span class="cmt">/* Define once in :root */</span>
+:root {
+  --primary: <span class="val">#7c3aed</span>;
+  --bg:      <span class="val">#0a0a0f</span>;
+  --radius:  <span class="val">10px</span>;
+}
+
+<span class="cmt">/* Use everywhere */</span>
+.button {
+  background:    var(--primary);
+  border-radius: var(--radius);
+}</pre>
+    </div>
+
+    <div class="card">
+      <h3>Быстрая раскладка Flexbox</h3>
+      <pre>.container {
+  <span class="attr">display</span>:         <span class="val">flex</span>;
+  <span class="attr">gap</span>:             <span class="val">1rem</span>;
+  <span class="attr">justify-content</span>: <span class="val">center</span>;   <span class="cmt">/* horizontal */</span>
+  <span class="attr">align-items</span>:     <span class="val">center</span>;   <span class="cmt">/* vertical */</span>
+  <span class="attr">flex-wrap</span>:       <span class="val">wrap</span>;     <span class="cmt">/* mobile friendly */</span>
+}</pre>
+    </div>
+  </div>
+
+</div>
+
+<footer>// Построено с HTML · CSS · JavaScript — фреймворки не нужны</footer>
+
+<script>
+  // Nav
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // Demo 1: click counter
+  let clickCount = 0;
+  const consoleOut = document.getElementById('console-out');
+  function demoClick() {
+    clickCount++;
+    const colors = ['#06d6a0','#7c3aed','#f72585','#ffd166','#06b6d4'];
+    const c = colors[clickCount % colors.length];
+    consoleOut.style.color = c;
+    consoleOut.textContent = `> счет = ${clickCount}\n> output.textContent = "Кнопка нажата ${clickCount} раз(а)!"\n> output.style.color = "${c}"`;
+  }
+  function demoReset() {
+    clickCount = 0;
+    consoleOut.style.color = '#06d6a0';
+    consoleOut.textContent = '// Счетчик сброшен до 0';
+  }
+
+  // Demo 2: list/array
+  const items = [];
+  function renderList() {
+    const ul = document.getElementById('list-output');
+    const viz = document.getElementById('array-viz');
+    ul.innerHTML = '';
+    viz.innerHTML = '';
+    items.forEach((item, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span><span class="index">[${i}]</span>${item}</span><button class="del-btn" onclick="removeItem(${i})">×</button>`;
+      ul.appendChild(li);
+
+      const cell = document.createElement('div');
+      cell.className = 'array-cell';
+      cell.innerHTML = `<span class="cell-idx">${i}</span>${item}`;
+      viz.appendChild(cell);
+    });
+    if (items.length === 0) {
+      viz.innerHTML = '<span style="font-family:\'Space Mono\',monospace;font-size:0.75rem;color:var(--muted)">[ пустой массив ]</span>';
+    }
+  }
+  function addItem() {
+    const input = document.getElementById('list-input');
+    const val = input.value.trim();
+    if (!val) return;
+    items.push(val);
+    input.value = '';
+    renderList();
+  }
+  function popItem() {
+    if (items.length) items.pop();
+    renderList();
+  }
+  function removeItem(i) {
+    items.splice(i, 1);
+    renderList();
+  }
+  function clearList() {
+    items.length = 0;
+    renderList();
+  }
+  renderList();
+
+  // Demo 3: CSS theme switcher
+  const styles = {
+    dark: {
+      background: '#1a1a26', color: '#e2e2f0',
+      border: '1px solid #2a2a40', borderRadius: '10px',
+      padding: '1.5rem', boxShadow: 'none', textShadow: 'none'
+    },
+    light: {
+      background: '#f0f0f8', color: '#1a1a2e',
+      border: '1px solid #c0c0e0', borderRadius: '10px',
+      padding: '1.5rem', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', textShadow: 'none'
+    },
+    neon: {
+      background: '#000', color: '#00ff88',
+      border: '2px solid #00ff88', borderRadius: '4px',
+      padding: '1.5rem', boxShadow: '0 0 20px #00ff8866, inset 0 0 20px #00ff8811', textShadow: '0 0 10px #00ff88'
+    },
+    retro: {
+      background: '#ffd166', color: '#3d0000',
+      border: '4px solid #3d0000', borderRadius: '0px',
+      padding: '1.5rem', boxShadow: '6px 6px 0 #3d0000', textShadow: 'none'
+    },
+    glass: {
+      background: 'rgba(255,255,255,0.08)', color: '#ffffff',
+      border: '1px solid rgba(255,255,255,0.2)', borderRadius: '16px',
+      padding: '1.5rem', boxShadow: '0 8px 32px rgba(0,0,0,0.4)', backdropFilter: 'blur(12px)', textShadow: 'none'
+    }
+  };
+
+  function applyStyle(name) {
+    const box = document.getElementById('css-preview');
+    const code = document.getElementById('css-code-out');
+    const s = styles[name];
+    Object.assign(box.style, s);
+
+    document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active-style'));
+    event.target.classList.add('active-style');
+
+    const lines = Object.entries(s).map(([k,v]) => {
+      const css = k.replace(/([A-Z])/g, '-$1').toLowerCase();
+      return `  ${css}: ${v};`;
+    }).join('\n');
+    code.textContent = `#css-preview {\n${lines}\n}`;
+  }
+  // Init code display
+  const initLines = Object.entries(styles.dark).map(([k,v]) => {
+    const css = k.replace(/([A-Z])/g, '-$1').toLowerCase();
+    return `  ${css}: ${v};`;
+  }).join('\n');
+  document.getElementById('css-code-out').textContent = `#css-preview {\n${initLines}\n}`;
+</script>
+</body>
+</html>
